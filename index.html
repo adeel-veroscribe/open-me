@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>A gift for Bill</title>
+<meta name="claude:search" content="A playful Christmas gift reveal for a phone. A small blocky orange character drags a present through the snow, and the person opening it catches ornaments, tugs the ribbon, climbs a stock chart and rings a bell to see the gift and a homemade certificate. Snowy night scene, animated, with sound. Also: gift card, unwrapping game, greeting card.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Mono:wght@400;500&family=Gabarito:wght@400;600&display=swap">
+<style>
+/* Layout idea: one snowy stage fills the screen; words sit in the sky, the one button sits in the snow. */
+:root{
+  color-scheme:dark;
+  --night:#12313f; --dusk:#2f6470; --snow:#eef7f6; --ink:#17323c;
+  --cranberry:#c8324b; --candle:#ffc65c;
+  --display:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Gabarito",system-ui,sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-touch-callout:none;background:var(--night);color:var(--snow);font-family:var(--body)}
+#stage{position:relative;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.sky{position:absolute;left:0;right:0;top:0;padding:max(18px,calc(10px + env(safe-area-inset-top))) 20px 0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.prompt{align-self:stretch;max-width:560px;width:100%;margin:0 auto;padding-right:52px;text-align:left;font:500 14px/1.5 var(--mono)}
+.prompt .cmd::before{content:"> ";color:var(--candle)}
+.prompt .cmd.typing::after{content:"";display:inline-block;width:.55em;height:1.1em;margin-left:2px;vertical-align:-.2em;background:var(--candle)}
+.prompt .status{color:#a9d0d2;display:flex;align-items:center;gap:8px;min-height:21px}
+.flake{width:12px;height:12px;flex:none;animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font:400 clamp(34px,10vw,58px)/1.02 var(--display);text-wrap:balance;max-width:12em;margin-top:8px}
+h1.big{font-size:clamp(46px,14.5vw,92px);color:var(--candle);max-width:7em}
+.sub{font-size:18px;line-height:1.35;max-width:22em;text-wrap:balance}
+.pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.8)}to{transform:scale(1)}}
+#bubble{position:absolute;left:0;top:0;max-width:230px;padding:10px 14px;border-radius:16px;background:var(--snow);color:var(--ink);font-weight:600;font-size:16px;line-height:1.25;pointer-events:none;opacity:0;transition:opacity .15s;text-align:center}
+#bubble.on{opacity:1}
+.snowbar{position:absolute;left:0;right:0;bottom:0;padding:0 20px max(26px,calc(12px + env(safe-area-inset-bottom)));display:flex;justify-content:center;pointer-events:none}
+button{font:600 18px/1 var(--body);border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--candle)}
+.go{pointer-events:auto;min-width:220px;min-height:58px;padding:0 28px;border-radius:29px;background:var(--cranberry);color:#fff;font-size:20px;box-shadow:0 6px 0 #8d1d33}
+.go:active{transform:translateY(5px);box-shadow:0 1px 0 #8d1d33}
+[hidden]{display:none!important}
+#mute{position:absolute;right:14px;top:max(14px,calc(6px + env(safe-area-inset-top)));width:44px;height:44px;border-radius:22px;background:rgba(238,247,246,.14);color:var(--snow);display:grid;place-items:center}
+#mute svg{width:22px;height:22px}
+#cert{position:absolute;inset:0;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:rgba(12,34,45,.82);padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));display:grid;place-items:center}
+.paper{width:100%;max-width:440px;background:var(--snow);color:var(--ink);padding:12px;border-radius:6px;animation:drop .6s cubic-bezier(.2,1.2,.4,1)}
+@keyframes drop{from{transform:translateY(-40px) rotate(-3deg)}to{transform:none}}
+.frame{border:2px solid var(--ink);outline:6px double var(--cranberry);outline-offset:-14px;padding:34px 26px 24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.frame .kind{font:500 13px/1.4 var(--mono)}
+.frame h2{font:400 58px/1 var(--display);color:var(--cranberry)}
+.frame .amount{font:400 34px/1.08 var(--display);text-wrap:balance}
+.frame p{font-size:17px;line-height:1.4;text-wrap:balance}
+.signs{align-self:stretch;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-top:8px}
+.signs div{flex:1;border-top:2px solid var(--ink);padding-top:6px;font:400 13px/1.35 var(--mono)}
+.signs b{display:block;font:400 20px/1.1 var(--display)}
+.fine{font-size:13px!important;color:#47636c}
+.actions{width:100%;max-width:440px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+.actions button{flex:1 1 180px;min-height:52px;border-radius:26px;padding:0 18px}
+.actions .a{background:var(--candle);color:var(--ink)}
+.actions .b{background:rgba(238,247,246,.16);color:var(--snow)}
+.keep{flex-basis:100%;text-align:center;font-size:15px;color:#cfe5e5}
+@media (max-height:680px){.frame{padding:22px 20px 16px;gap:7px}.frame h2{font-size:46px}.frame .amount{font-size:28px}.frame p{font-size:15px}.actions{margin-top:12px}}
+@media (max-height:640px){h1{font-size:32px}h1.big{font-size:46px}.sub{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.flake,.pop,.paper{animation:none}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="c" aria-label="A snowy night. A small blocky orange character stands beside a present."></canvas>
+  <div class="sky">
+    <div class="prompt">
+      <div class="cmd"><span id="cmd">open gift for Bill</span></div>
+      <div class="status"><svg class="flake" viewBox="0 0 12 12" stroke="#ffc65c" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 1v10M1.7 3.5l8.6 5M1.7 8.5l8.6-5"/></svg><span id="status">Knocking…</span></div>
+    </div>
+    <h1 id="head">Bill, you have a visitor.</h1>
+    <p class="sub" id="sub" aria-live="polite">Someone very small, with something very heavy.</p>
+  </div>
+  <div id="bubble" role="status"></div>
+  <div class="snowbar"><button class="go" id="go">Say hi</button></div>
+  <button id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+  <section id="cert" role="dialog" aria-modal="true" aria-label="Bill's certificate" hidden>
+    <div>
+      <div class="paper"><div class="frame">
+        <div class="kind">Certificate of actual stock</div>
+        <h2>Bill</h2>
+        <p>climbed the chart, rang the bell, and is hereby owed</p>
+        <div class="amount">2 shares of Anthropic stock</div>
+        <p>Paid by e-transfer from Adeel, who looked up the price and will not be taking questions about it.</p>
+        <div class="signs"><div><b>Adeel</b>Brother</div><div><b>Claude</b>Cold witness</div></div>
+        <p class="fine">December 30, 2026. Homemade by Adeel and built by Claude. Not issued by Anthropic, Nasdaq or the North Pole.</p>
+      </div></div>
+      <div class="actions">
+        <button class="a" id="copy">Copy a text for Adeel</button>
+        <button class="b" id="again">Open it again</button>
+        <p class="keep" id="keep">Screenshot this one. It's a keeper.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+/* The picture Adeel supplied, with its background removed. It moves as one piece. */
+const MASCOT_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgYAAAFdCAYAAAB4nqUJAAAr3UlEQVR4AezBW49l+X3W8e/zW2vv6qrunp6Zbs/YThwfclLEOXfc5n1wukFCKAJBZCQEQogQoUhJkCKIBHd5FbwDhJQgQXDixHFiO7Fnxp6ZzLGrq/Za/4e1917VVdXdc2537e79fD565903iU9CYLEhA8YyTaYQReHVim/+xq/8/An11d682OHbwAEREfFYGfpOvma5MxyPrmOZ7y8bf3FjVa9+/l/92p/X4RG2sRvx0XrisZFEqWitYevzuP6azZeb+bLFdSIi4jHzookjyx3We4b3BN+6J7459HzzpdXJny9u3KC1RmvCNvHheuJTMGuyQWCDEAgMNI+s0K1R/kLBlzE/V3CTiIh4zLzoDg5fskeG1ekbWHcBG95p5R+89tv/9itf/ne/8x3iY+uJT8ggIRsxsSlBM9jQGBnGgUE6lLlecKsrv1B9/zIREfFYyUarY3BD6PYo3za8BhwKOnWjiE+kJz4FgwCbMjSEBDY0m9EjTRyUdQ2N17t+8bJPjomIiMevaIAZh5E2jnRHN28hXwN3MoVNfHw98YmYiQwGsSWEKMCYkUcSE2GJiIh4XEyjAxt1okMID8AIqsHVexzBBpv4aD3xycgYgwCLrUJ0mAY0Hk24BBIREfF42KIxK1EqBKcjuJpUVuexYSYiPoYiPhkLEFgYsITZEqJT0ako3HiAbLDBRETEp2HABrMlAWLNNm4jhk4Gl73ETRKSiI+nJz4RMXEhwDKNLQElQXV06pA1mgtsQMgGMSkiIuKTMNhgg5iIMwZaa7RxoBbLhVG3aHavNlTXYTdoTEx8uCI+ISELzIYBA8asFaJUlM1DTEREfGriw9imtQaolyyXjbCqQAIRH0NPfGoGLCM3xMSFABk68MgFEiCQiIiIT0sgJgLElojHpyc+FQssYxkwbgY1cCE+gAQSERHxKUmAOCe2BIj47IqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWU/sHcvI4iLL7CpZRDxNLCOLT8oyV0kW58TDTDz7itgrllmzzBnL7DLLRDwtLLNm8YlYXDnLXCZAgNgS8ezrib1hcc6AGyA2xMPMxGCePDERiIl4iA0YEEhE7DSbDTERWwIMNmBkMFdEAoEsInpiL1jmMoMNGCRAXCQLMBiweeIMiEmxZpk1WWwZbO6TsJgYWUTsDBtswBhBMREyYMAGzJq4SkXEWk/sCQHmjFgTYDATI0Bs2ewAsWWw2TBbNtggAeIiy8gi4kpYYM4ZMBOBuExsmSslJm6ILSMQGAHmnIlnX0/sBZmJuERsiEkzhREGREOYiYRLXBkZbGSDmZgN8wABJuJKGTBgJsJMzESAOWcswIAE4soIkE25ccaIRgcyYCw2ZGIP9MSeEggw4AY2YApomDVLgEDi6hgMGDAPEBsSGwYEmIirY4G5QGwJMGC2DGImQDx5ZsMGgzAbAmGMsZiYLRHPvp7YbwLMhtUxUDTEaLCFBGWBeOKEwUYyYJAwYssIAwKMWTNqBgQi4skTqMAWDzMgsEA8gjDiyTHC2DBYmI7CdDIILGGZ2D89sbcsg41YE40OV89oMRoMdAZJYJ4oYaAhGiAQGGEKI4oGNMBYBhu5QTNUASLiSggkHkHcZx7SKEwB4kkQDWiAGekYLDoZq1EyyICJ/dMTe8kyW8KADXeHxnFbcW80J6MZm+kKenEFjDDCnDHCCCH6gr7g2qK4tuhYlNFoioZtLAMi4qpYwipW48jJauRkGBmaWTXzKEaY4skxwmAzWKxcLAqWZa714mjZcbjswQ3ZyMSe6Im9Y5lLXNjm/dOR109G3l2NvD80TsdGL+gwV0WYM2ZNlMS1vrjWdzx/tOR2v2AhITUK0wATcVXMmlW0Ko5XI2/fG3jn3il3h5G7q8ajGHE1zGAxIA46ca0Tzx0seKnrOaieaiN4BEzsh57YK5a5TCDRLN5fnfL6+/f40d0T3jw+4f3TFR2m2C19Fc8fXePW0TXUddw4hEOKDiFAgAATcVUMEqjjZFzxV/dW/PCdu7xx94Q3755gdssIjIijRc+NZc9LNw85XPa8cP0Q3OgMGBCxB3pi71lFK7i7Gvir94/5yzfe4ntvvMUb791FgDC75GCx4Et3XuQn77zAjYMFd4ZDxgWUhRAGTMQVcQOELEodq8G8dfeE7//Vu3z3jbf43htvYZtdYkQDnj+6xos3jlitbnH76ICx3URNuAlhNsSGZWQRz56e2G8SIJrE8Wrkrbv3+MGbb/OtH7zKD958m110dHDACFw7PORzN484HRpjgwIKgQSIiCfOBjNpCBjvHr9+OnLn7eMVr7z9Ht9+9XX+6PuvYLOT7ty6wedfuMVBL75253lag9aga2AJyaxZbFhGFvFsKWLPiA0DzdDMU81AM7LZqAJExJWQQAIVBuro8I49AuZpIkEJuoLqgAKJiQAhMxGyiGdPT+wFy2wJWWCDjTFgQDydjNygGUq4hEzE1ZFYs0zziGkY87SRoAoKkMWDZBPPpiL2iswDzNNMQAElkNiwiLhiYs0YY55GEkhsidgjRcRTTEAVdAIRERGfVRHxFJOgEBJIRETEZ1REREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWREREREx64mIiPhYzJaJZ1cRERHxkcyWiWdbERERETErIiIiImZFRERExKyIiIiImBURERERs57YC7KIiIj4KEVERETErAcjizWLDZktgdkyE5m9Z0DmjCxkJqax1hjdaFDsHHHOIAFCGNEQ5mljRBM0RAEi4upZxjzdbGgNZIMb2CB2kMEgGwmqOsCDLTekU1qNzdiA2TATmb1nIbbExGCZnokwILAwIIwwtrDAgGViInNGTCzERMaY0TB4ZCiKxg4Rl0iYc6IhDJiniYERMUoIEbE7zNPKhtZgbKaaoTWQMQKBLHaBZTAIA6Yk1PUITo1HhN5bLbqxNWxjCwusRoBksBAgmzUDPRMhQBghtmSwhDhnmQBjZIGFWBNbxoAxo0THrhBb4jKzJowwYJ42BhqiIcyWLCKuipkYhCiEEOLpYaAhRsRo0QEGxBmxWww22EhCKgyDwc3yqYTNRKwJMAKZvWexYSZCbPWiwwgQAowAY3GfWDMye88Y0VgTEwtJQAGmBE0dixE3doUBAeackc2GzLNByCLiSjUmolSgjs6FEE8DI0bDCAyIsYrWClSAERMLMLtAFltmw4URjNVcDK08LOWhOuEmtky5ALP3bMCAAGGgCXpcoALEmtgyW2JLJiZmxBgwWIDAhVRIomRadQg3ELvDXGKDzTPFRFwtAxZYlArfO36jo26Lp0MzjIjBYpQYJBYqUAHmMrMTzH1G4KJRHvGoUcN1hqHriga0JjCIidl7pmE3zEQFFE2mb17B0JANmMsEEtiAibWGaWBjAwapUBUSWPDaf/0XX3MdPtfMka3eEkggrp4NGAwYkHAVlugWCw4Pltw8OuSFmzc5aWYXHS6X3Lx+xLWDBYuuowC3xkCjudFJdBIi4slqwEhjBHqN9Nev3Wb1HstFz/XDa9y6eZ3bt25hzC567uiQG8uew65YdqLroJgYaAYENggQO0cylkHugeut/NxJN74wHr/3HRvchIlzDdus2WAV9D19a6ewWiGP4IZszliFVazJDbkR8Nbvfv3L6ka92/p+OO276zUOd/7Rf/q2xMaJuC18E/nIsLAACSGunsEGmzWraCqaOvrFgmsHB9y4fsgLz91gkNhF15YLnjs64tpyyaLrKINbY8UIjCwpSoUQEU+SMSsaK0zTiNWgYLlccP3wGs/fuM6dF06w2UnXFz03lj2HvVh20JepZsCsuRkMKkDsHoEEonVIR4jnT6gXhuP3uM/EBW/97te/rKZ6h6p7Y++v/ZNf/zP9j//49/96f7z4ykLj4VEN6nHHmoWtNrrMpFOTqhV7zqJ1jdZQN6C+yZ3EsLCbResabXDdPqF+cUS/uMCf6/v+pxhWyOLK2WCDzZrV0fqeQR0/ePuYH7xzzCvvvM9rb7/LO/dO2EWLruOlWzf53K2bfOHogC9eP+DGomisMCPLKhZVFCLiSRptTt0YMH23oO8WvHl3xStvH/PKO3d59e33ePWd9wGzIa6cAQMGDqq41omXb13nF37iNj/z+Rfoh4F+GFAzMmBwCYodYbDBBglUNPPnI/qTJv60V/vuosa/JD7QyqUTqRuok+Fg9cc995Z/59T1S1jPHbdioaYyXRk1BMYID5KhGnuuRo2Dq4HVyn0TnaCNgMxYTU1w2Je/1Mk/2S+XdxgGsNgNAok1Nyaimuk0cuugR7euc+vwgJ96/gYnw8gu6krcuLbk+rUlN0pcL7GgsWaJDiFExJNWgoVEhxCm2sCNHr5w44CbiwVfvHGdd++MWAY1doJglGiIkuhL3Fx23DlasBhWaGzghjCFQWCKRrEbBAKLiUCmOzj8KvfuUdbnbP3CPfq3iA80uHTirh/FW90p6jXWz0v6pVoc/FSnRrmhZtyMmElUJyyx77ToaHfvvQ6oloe3oXGmVLS7J68vDg/vMNyD4RhOGkiA2AkSIDATg0HNdGVuLjquLZd8DrHLBFRBV1DjiFYjckOsCUTElRCik+gwYPDIYRWHhwtuX+sY3TG4BzWoBjJXzcCoYqjiTO+RA5/SjStoRjayEQ0JRoldYjERZ9rpPUr6qlVfbdWh6ogPJoQsxtXwnW7svtEfuA2Dq/phRa+RnhEbbCYCCRBqgMSHsgGDeXZJ9Mu6w8TjCZ3NfSr6g/4ObQU0XAViQ+wyI6BoLAwWW2ZisEECBBjMxCABAgw2l0iAAIOZGCRAgMHmEgkQYLDZkEACG2wuKoQANSMMCFRQBkTEVZHBCDDYiAaYcgM35AY0aA1kkAABBhsktgQYbJAAAQYzMfdJgACzYYMECDDYXCIBAgxmYlp1LFpxpmj0NhgksWZBo2PNErtEFpa5zwYbbORG10bigzWgLBbFYa9x2fdmEO4W48iCUzo1mkVDIIEKLDAfzQ3c2BfiASpQBwJjKHHGGFnsJrPWMVI0MDODDa2BCkpgwA0wUCCBDTbY3FcFEhhwY0ugAjewwWZDTAokMODGloACN7DBZkNAE1BgwGJDAhVgwERcDSEEHsEGN0CIhtwoj4gGNLYKBNjgBhaoQEBrYEMVSGDADWzuk6AKDLiBDVUggQE3sLmvCiQw4MZGG0EdZksYMEJsSBhjJgLMzpGFZbYMNjJIxEcogzDLGzdf7oaTRS+1Qlo2jzRBISwBAgkwH59BgNlTBhpYILO7DALElrhPmMsMAmQ2xAUGBOIRzIaYGRBgEJeJidkQ58TEICbmnLCYGBCUwQKJiN1gNiQuM5IBIwECZLYMYktmQ8zMhniYmBjElpiYDfEIZkNcYKAhPoywmBghdpMAsyEBJj6CjRDlQu6ooXPvxdhpef32+P4Jo0AqQOACGcuA+XjEhoSYmGeXwKyZcwKZLbObzIZAxZb4YBIWE4GYiS2BzJZAXCAQM3GfzJZAXCAQMwEGMTFbAgnxABkhECADIuJqmQ2BEYiZkJmYNUtsiJnYEoiZQEwEYiYQFwjETGwJxEwgLhCImVgTa+ajyEzE7hOIiYgPYbMmRNHR7t77kaSxV7WyR6BhOqxCFkicMx+LmIgNC8SzTXwA81QQH4NAXCYm4hIxEY8kJuISMRGPJCbiEokNizUBxiCxZUBE7A6BDIhzYksgc4mYiEvERFwiJuKRxERcIibikcSWxbNABguQwICID2U2LERBq1Fy66upioZHkEDmEpmJiIfJTMSzTha7SBYPM2AidoEsPogs4vGTRXw2vaA0GprBRDzFTEREfDZFRERExKyIiIiImBURERERsyIiIiJiVkRERETMiktMRERE7K9iZsACi4iIiNhTxUyATEREROyx4hIhExEREXuqeIiIiIiI/VRcIrZERERE7J/iPrElIiIiYj8VEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWXGf2TIRERGxn4pLzJaJiIiI/VM8xERERMR+KiIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqJJSIiIiL6UW4uQScQj2QRD5CJiIidYTATAwKJLbFl1ixiJvNIPaK5E5SweIjFxMRlFsjiQZZZk0VERPz4WWZNNrQGKjYktsSa1YhzBsTD+sKv+vTkf1W//JxtBgzGYCYDMEqYODPIjEYFXDMsBQMwYIzA1tJwS33/UrWG2ogMSERExOMngzDCuCvcHzCenvwQeA98FxkskEVsSYVKzcJWk/3Dkn/U9/j7p+b3bL00wFKwAJk1cQ+4J2skNiSfdPI9TD+gF23dEBwL7lluWBjdbOJr1S9e6ocV/TiCzYZERER8dpZZkwUYAYVx13Nyevr9kfoR8KrhNUCsWcQlAgG2xduYV/p+6P5C1O9jnndxZFg0oYZc5litjiUPyOKMZWRxkWUuksWDLHORLM5YZk0WZyxzkSzOWGZNFmcsI4uLLHORLM5YRhYXWeYiWZyx3Nn3qPEYWI7SCyN1S+ZY8j3B2JBcvm0mpyc3+4PDrzGOMI5ERMTjYjBbZiIwG21YvWHqtQbfMfozy98BcZ9l1mRxxjJrsjhjGVlcZBlZXGSZM7K4yDKyOGOZi2RxkWVkccYya7J4kGXWZHHGMmuyOGOZi2RxxjJrgrLf99B/v//KP/3V3//Gb/3qad8NR12/WpRc71XptOR+qGFxb3E6iqZq4syqx12zqokzq54z7ppVTTxo1XPJYuCMW1ljicXAfaueSxYDZ9zKTFRNnFn1uGtWNXFm1XPGXbOqiTOrHnfNqibOrHrOuGtWNXFm1XNQq5ObaieD1Q/ujsaxOwQP6sbRnb3qG5OXu1UtgVvj8d1x0S9+lmYQERHxOBiEwWALAUY0BObtkr9b1h+Man/c3P0JF7iVNZZYDNy36nHXrGrizKrHXbOqiTOrHhYDZ9zKGkvM3DWrmpi4lTWWWAyccStrLHFmMXDGrayxxGLgjFtZY4nFwIPcyhpLLAbOuJWZqJo4s+q5ZDFw36qnw81j5+50cfpz//rrf9j3N57nb/6bX/+DUqM0AmaUGBByUU1siInBAgQYZDYsQJwzyFwmsLjMIAMCMxHIgMECxGUGGRCYLTExWIAAg8yGBYhzBjExWIAAg8yGBYhzBpkNCxDVia4KA21stGbAIGMZY07ff4f/91/+w+1q+qLMkbr+Zz2s2DIREfFZGWwwYGMXFkgC8S7y9zqNf6TOf/C3/uVv/iEXWYAAgwwILMAgJgYLEGCQ2bAAAQaZDQsQ5wwyGxYgwCADAjMR5wwyGxYgwCADAjMRyIC5xAIEGGRAYLbExGAB4jKDDAgsQEiFKNZ607BMkzFrwhZClEEYMTEzs2UwM3OZwTzAgAFxzmAmZstgZgYMiC2zYSbmPjMzYDbMzFxmMDOzZTAzc5nBzMxGg0YDBAghjIEGBsSDCjewQURExGMhEBMhCRvcGq0NqOsXwjKTkwUgZCPOGDAbZmLAbJiZ2TKYmdkymJm5zGBmZstgJuZhBjMzWwYzMVsG8wgGzIaZmPvMzIABsWU2DMaYiZg0jFnrrYYxlgGxJouykKFsHmYeZj4e88mYz8Z8MPMw88GMKVpjVkgCN2yBmJiLJAs3cAMEEhER8RlJgECABQK3xjgOdLCwVchsWAiQG5+MeZh5mPlg5mHmg5kfD/MQCWSMMWJL9MZsGMSWDDKUoFSs2WBizRgDomEJMMZYJiIiniSBQAZJdBIlN1vG8jW3ViVkJgIzEYj9ZXOfQTLCrBnRMxEgCxnEljBFoSpA2EAT+85qWCOmYcSGmJg1y1xky6hAAomIiPgxEHQS6jpkD6Ps5uJGvxr7KlprNBeISSHEPjIGGdMQppgYpAaC5qIXIAsZionNfSWQAGELi71ngQHLgNkSYkuIQlg01mQjgURERPw4iDVJlMSk2XKpebmqJgESlrGFJEDsIzMxGLEmG8mINQOmx8WZBkjc12xwA4QBE9hIIItzhSgkkMDqWIy4ERERP25G2OAG4ziixaI3yC69C92LzdgNYxCTESP2lWXAYNMEQoDAYKCXxZrZMgIZMGBoJi6TmYgzohAdJSiB1dHj8RQRERE/PkaYwsDYjMdGhxZAZ1l3x2U3jg0wyIAxsWaxYQQWIJDpwTzMxIcRYMxEgA00bAFCXGAJN7BBIiIiHh9hoLFljMESMmV5gVtXwkCziQ8gwGatRyY+CYHBElZjy+AGKjCXSBY22GxIRETE4yMMGGEu6myud6ux64rWGrYwJh7FIDaK+BTEGctYZss8zMIGTERE/DiYR3HZB/3gkkCAiI+hiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsiIiIiJgVEREREbMiIiIiYlZEREREzIqIiIiIWRERERExKyIiIiJmRURERMSsJ/aGxUNkPpDFTpJ5Jlggc4lFPEDmEQw2WwKJp4XFfTKXWOwsmdgTPbEXLPMoFsjiQZbZVRbIYtdZZk0WD7LMljhjmXiYBbI4YxlsZIOBYiKeBpa5yAJZrFlMzK6yQBbx7OuJPSfOGczEyGCx48TuMthsCRBgsLlPYIzMxGBAxIPMxIAAg5mYLQMCDIjdI8BgA0YGi3NmYkDIxuKKCRCIBxhZbAkw8ezqib0li0sMuHFGZncJkLjIYmJkceUMMhODAAlssEEGBAhssFkTExMfyKyJmc0Ziw2ZK2cxMbLYMGADZk3mEcyazNUSIIHFo4ktASaeTT2xhwQ2YLbEmm1aM9jsIkkIkMSWQeIysTuMDXbDAtzAjTULkJENzcTHJLCEgAIEmDMGxNUzaxbInLNpNja7R4UkoBAFErLZMhtiJsDEs6sn9oIszokNN7aEJcZmhqFhm11UVfQqqgphwIBBAoQstsyusM3YzOARbMCsGYEAGzEx8TG4Ey7TSfSInqeBAWPD2Mwwmp0ioRKqnpIoCtlgwA3JQAMEEvHs64k9I0Bggw0IxKRo6hgEltlFnYqqjlIBI3gExIaYiS2zK0ZgZRACCsQ5sSXiY7BEK2FBZ7PTbDbEpHCZZjGU2S1FdUuqWwIGTLmBR9TAMpLZMkjEs60n9oQ4Z8BsSNAvaafDj6T6wXKpVxGn7CBbh5jnRvxCidulehEbMBgQu0MCijpY0A3jdxfUq+Djkt8XNOJTWYmlpGU1XgC/TNd/QW6YEZkrJjYaYCYGNbS8xrA6/V5T/ZXK7xygt9ghhobbqcaToYmfWImv9n3/pW4AuUGJ1i1YE0Y2YOLZ1RN7QGwJy0ADGzGpoq1Wbzb0Rqf2v5fd8D8pv8MOWrXupZPW/XRDP7OAn1ZXLzKMyAYMFIjdoaINw+uFvtFr/L2u2pvLGt8ETolP5V7rnjt191y1+mma/vY4+qA76F/U2ABzdcSGBQ0wIIPNeHr6wwF9b5T+dFHtW4e1+jY7pmCkye/S/d2RuqleXyobtUbrFrRugTC0ARiRRTy7emIPGBBgZGOBOCNGsRqkY8ErB/3wzecWqzdPgZPWmR2hahpOD75oqdNY14GXpcIaweysghPU3uirfbur9tp1ja8e9sPJqVWnEqomZm5l4iFLm6XclmO1V6zbWLebtDT1FcMJKsBgg8TVMhLYgBvNI+66FfCG5O8C3zpU+8MFbst+MJNTq04lrsrSxqItR/ltX/t8G/XmsDp9fVF1hzUbNQMGE3ugJ/aEOSMLMGuWGOR2KlYS7948Ov7Rc//wt7/ZKIzYBcZY8KP//isdx/1LJb9R+H12ngGPJb93UOPry8Xq1Zf/8W/+H/ULWms0G2OQASELEQ8SokqUipd/659/+ZXO46n1ZpPew6wQYANmSzx5ZkNio6CNpo0DtVha8G7hHzJ0r730y7/xja5EVYHN6IZtrlJVUVV857e+/jcavC24hwowaoY2goxkhIhnW0/sHwMW2Fhg2U1qgzi++ff+8zfr4AhTgNgJYmJ+/h/82v/949/591/q8XuCUyTOiZ0kjHxv2Q/v3Kzxrbp2hPoltAatYRnLYCELEZcJSZSKrorr/+w3v3vw3375YNW692m1shBrNmBAIK6QQQIBY8OtYaBTO1ard9z0Vh1cp6roShjj9v/bg3sdy/KzisO/9f73qeoZMTLYHgd2wl1wNySQEZMRghABJHA1RMRIICQgAKRhkEFYtjEey9M9VbX3u9inzumu/v6ip/ee6fU8TbvZihA1ijEGC/ql0X3bV6riSN1goITKIOJbbiI+LAa3EOZIhjKeTE/IWNgCBIi9ECuLAeYJAgkQiF27ctXH3agb29yyECsLITDxkIQQsjCiW7TBy3DLw+ISuOdeEGY/zJF5kqvN9cGiMLC4wcYGLDYjASLioYn4cBjcggYLJBAwDDYMl3GBCyRA7IHMSsiCecBYeEQCBAgwYPbq2qruRt08JFYWIDArESdygQoQNiwGG67nSUKFfFGHe596vkbsh2WwAQPmcdP1oaXCbtrNLbMSEXsxER8oYQlJrMyqME8yuyKw6EbLwM0tYYoj2YC5JbE9gW1eSWDOTDzUyEYIqwDxiCxWZn9kYZ5vurjqKmiDMTZIAnNm3j/x0DBMxsMgcyJAIJn4MEzEh0mAhEuszONkbondsdXuWkrdrIyAAgw2okECxLbEiYxlXkhgAQaxMnFmI46EDNbgm0Q8aRg+OVx5FNjGBmOwEEcGmW2Yo3sLGHcB4kwgcSLiA1DEh0ucCPMN4Wpj2TIPmZXFLRvMTohXMo8xcUcCCSSB+EaRORMPLYIrCbsxxphdEE8oSwKLxwgQ8YGYiIjYIwmpEKJd2Hzj3V+maWnTGETELhURETskCZVQFUh806lLM6qlG9vYROxSEREREXFWRERERJwVERHxtXO1J9yjipIoIvZpIiIi3ouPxzyPEriwDQaZiF0pIiLiHRMgHjfMiUCAECJifyYiIuIdEmCetggelKelG9tgE7FHExER8Y6Jp0nWPE9j6QUQEXtVRETEdsTKICJ2YSIiIjZkEBG7UUREREScFRERERFnRURERMRZERERGxJYROxFERER2zErASJiD4qIiNieidiFIiIiIuKsiIiIiDgrIiIiIs6KiIjYnojYhSIiIrYjVgZMxB5MRETEhgwiYjeKiIjYmIjYiyIiIrZjgVmJiD0oIiJiYwITsQtFRERExFkRERERcVZEREREnBURERERZ0VERGzMICJ2oYiIiO3IIFYmYg+KiIjYmInYiyIiIjYksIjYiyIiIrZjVgJExB4UERGxPROxC0VERETEWRERERFxVkREREScFRERERFnRUREbEesDCJiFyYiImJDBhGxG0VERGxMROxFERER27HArETEHhQREbExgYnYhSIiIiLirIiIiIg4KyIiIiLOioiIiIizIiIiIuKsiIiIiDgrIiJieyJiFyYiImI7YmXAROzBREREbMhE7EkREREbExF7UURExHYsMCsRsQdFRERsTGAidqGIiIiIOCsiIiIizoqIiNiOWBlExC5MRETEhgwiYjeKiIiIiLMiIiIi4qyIiIiIOCsiImJDAouIvSgiImI7ZiVAROxBERER2zMRu1BEREREnBURERERZ0VERETEWREREdsTEbtQRETEdsTKgInYg4mIiNiQQUTsRhFvwUS8nAEDFrJ4EbEyiHgpYxrbaCziW0fsl8ENNvFhmIg3ZBARr2SZlXgpg4hXarABs3/mjVjckgCzO2ZlEGBAIr7ding7MkdCyJwJBGanBJJBgHikAYMasXfqErKwxC0jDJhbEkhszZi2aVGWxSMCBIh4OWNsMMasBIhnWJwJxE6YI0kIN5YXxPWhbZ5HbMUYY9pmRliWQazEkQGD2SlzYiSQxKptmaeZeA0T8UbMSsaAWBlEIRUgjHgxAWIb5pZAZSxuWbAg3ZSgkVlZIIEBmf0wkgu5ShYr2eAZLBCrwYl4PnNHvB1jgcxKPMu04YbGNQ5Gg9XFV4cWhSiMwYBYmbhjGbMyq0YWSNQQLeHDYpYDj0i4hBAgQHz9jAUyK/Ekg0RVwZgQugY3K1XLMkeyuCVWBswmDG3jnrl/8AWtOjQGUzRW0RKIx4hnmRPxfhgLZIONbCQxxoTgRnjhcRYgTky82ES8GRnLYFZCFkKIAgkwFiwgniBOxPtnQIBBgECABQZasMiSLJ4gTsxeaCxVZgKKW41sTgaoeBXLHMmsxJuyDBhLyKzEHXO0YG7aeNJB0mDlZVgMYCA3psEGEU+xTBvsphClYoxBl7i0ueYpKgzIAsTXy1isDBQgnmVUxWBlbiya1fXUWIC5JY7M1tqNMV+Omi6squpCZmAWASWMkMUd8SxzIt4PY4xssCkJxgTmeimez4AEmHi+iXg7AsyZMY0QIN6KAQMyiK+JuGOwUZtVsWtCCFGMlpcybQ11I8NAlApTQAFGmJeReYp5NXEkCwtkVuJZohCHErZvJryw0lhkGtEYEy8mCwFlIwQW3WBzYplWlwZiBhtxJF6PeXPiIRks8SyDDTReFrobjekAFKuLuZBBgNiPUiHBxU1dq3VjNNsTiwftAhcgjACBjQwIEK/JvFsGzPNYNrDMrsULNvEmJuL/zRhsbN6OwQ3YqACZd0uciEdsZLDN3gkBA1HQsoUWMZZuhk1pYBWmgEI0YF5E5inmxLyYeJzMSjxLHA0VYmXfTPLC6urQMguwACKeTxZHhZFBGBps4Yarq0uqcVvd97/6+XRR31cbJBCvwYB5O+JEyOa5bHDT3fQyU1xcgAqMuywLIXZDUBJVxeVN3dxQ19DzzYOr/xHT97gloDAFBtzQDSXESryCAfPeWDYstpYHoi2wiNc0EW/G4hGLE2M1RjSi3bQE5qjajXsBGiSeYaDBNjLQgHjHxBNscOMxECpWRtNP/vKPfvtHf/jnn1MDVOyBAWGMeahdo5eZ0YZqCmEaY3DTXgDzfOZEnJjXI07MHfE8BiygxsASK41FYIyRAHNLBgQmHmeEOBK2Mc3RVD1/tRwWWx73Pv6+5/t4mbmlAomXM29PnJg74hGDMe6mu+k2ICE0MONmqAwIzD7IIEPZTFo0WzJU3fvoe/3lF2CBWTWmMKBu3AuysACxMnfEk8zXQpxYYGGMbVwcZnQBuphdk7vBJl7PRLwRsbI4EicGrKYl2rB4wfLAotHoZaHnazAvZLMyLCDxNRBPELe8THiMYamk5XIe8ye9XIMuoAowW7MaY1rNMnUBqka9GHUzMKMaI47mZaGXGds8y9wRJ+b1iBNzRzxPSzTF4Te/88P5+lcHVleT1TKSwSAJ2QiDBQITljErQyPEkYEFS/zw9//ks3/5qz/+nVka3TOab6j5GjAgQLyceXvixNwRDxnRiKawwRQghBktXdQimVsW++EFDBzmA4suZC66r/FyDQKalQBhG9xgwwISZ+aOeJJ55ySQkAalAQyWXpi70VQf2/yG4JObro+8LGCBidcwEW9IyOKWDBhkLGMMhrZpMRc8AH6ty3vIC9jYzfOI90sIJHR5Dy83X8h8oWLuablwz+AJYfbCapCRfMNS98v86nD5MQfPTENMxZnxvNCzsM12BjC4fvDgx4eqr4a5WaZeeEgGgwAZLAMiTiwDBQgskAFDgcbETfGgmy+X+eanl5eXP6BmZHNktlSggRkcCWjzvwN+XeqvPpqZBZgTA2JbBozpbmqaG8b9Nl90Lz+b7l1+ylPEyg1uzHakAonSRNUF0mDpGS8LDQ+QXXgsg8lLYwkjTky82ES8ISEVYMyReZwsxjhwUP9nyf9Q8n/39YO/V9U9oMRgK5Jla1L1hGVb7uXqfrl+ofLPDP/8o9/7079juoBRWAYLsRWBQQgB0+FjDjfj3zHzVfFgXubPqHmiu9VtVg3INdWYBtsaRir3zy/af/vdm/GT7/7uX/wHmsDiIbOSMGDilkVZgBCFJEwDhjGAA76YP5+u/Teyflq9fDRNda8tI9qW2YhBrGRjKKMq9eeXtfzjd+rm3z79gz/7JyMWiZY4kk1htrRQzCp+MQ6ffXStv76w/1XyD6T6LZ4mC0bBQGxHssTKbZartuWSNUoD+b+G+seIz3v4l0uxMuZExMv8HxkEOo4XwE1pAAAAAElFTkSuQmCC";
+
+const $ = id => document.getElementById(id);
+const cv = $("c"), c = cv.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const rnd = (a, b) => a + Math.random() * (b - a), TAU = Math.PI * 2;
+let W = 390, H = 760, U = 1, GY = 560;
+const mascot = new Image(), MH = 66; mascot.src = MASCOT_IMAGE;
+
+/* ---------- state ---------- */
+const G = { scene: "hello", t: 0, caught: 0, tugs: 0, rings: 0, p: 0, v: 0, camX: 0, camY: 0, shake: 0, swing: 0, swingV: 0, dip: -1, next: 0, lastCoal: false, steps: 0 };
+const T = { x: 0, y: 0, tx: 0, face: 1, ph: 0, rot: 0, sq: 0, hop: 0, hopV: 0, mood: "happy", arms: "down", moving: false, slip: 0 };
+const gift = { x: 0, y: 0, s: 1, ice: 1, wob: 0, lid: 0, gone: false };
+let items = [], bits = [], flakes = [], stars = [], bubbleUntil = 0;
+
+/* ---------- sound ---------- */
+let AC = null, out = null, muted = false, bar = 0, barAt = 0;
+function wake() {
+  try {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); out = AC.createGain(); out.gain.value = muted ? 0 : .5; out.connect(AC.destination); barAt = AC.currentTime + .1; const s = AC.createBufferSource(); s.buffer = AC.createBuffer(1, 1, 22050); s.connect(AC.destination); s.start(0); }
+    if (AC.state !== "running") AC.resume().catch(() => {});
+  } catch (e) { AC = null; }
+}
+function tone(f, d = .2, type = "sine", vol = .2, to = f, at = 0) {
+  if (!AC) return;
+  const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + d);
+  o.connect(g).connect(out); o.start(t); o.stop(t + d + .02);
+}
+function puff(d = .3, vol = .2, freq = 900, at = 0) {
+  if (!AC) return;
+  const t = AC.currentTime + at, n = AC.sampleRate * d | 0, b = AC.createBuffer(1, n, AC.sampleRate), a = b.getChannelData(0);
+  for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = b; f.type = "lowpass"; f.frequency.value = freq; g.gain.value = vol; s.connect(f).connect(g).connect(out); s.start(t);
+}
+const clang = (f, vol) => [1, 2, 2.97, 4.1, 5.4].forEach((m, i) => tone(f * m, 2.6 / (i + 1), "sine", vol / (i + 1)));
+const chime = (f, at = 0, vol = .1) => { tone(f, .9, "sine", vol, f, at); tone(f * 3, .3, "sine", vol * .25, f * 3, at); };
+/* A small music-box waltz written for this page: four bars, bass plus a wandering top line. */
+const TUNE = [[196, [587, 0, 740, 659, 0, 494]], [165, [494, 587, 0, 784, 0, 659]], [131, [523, 0, 659, 587, 523, 0]], [147, [440, 554, 659, 0, 587, 0]]];
+function music() {
+  if (!AC || AC.state !== "running") return;
+  if (barAt < AC.currentTime) barAt = AC.currentTime + .05;
+  while (barAt < AC.currentTime + .4) {
+    const [bass, top] = TUNE[bar++ % 4], at = barAt - AC.currentTime;
+    tone(bass, .8, "triangle", .06, bass, at);
+    top.forEach((f, i) => f && chime(f * (bar % 16 > 8 ? 2 : 1), at + i * .3, .035));
+    barAt += 1.8;
+  }
+}
+document.addEventListener("visibilitychange", () => AC && (document.hidden ? AC.suspend() : AC.resume()).catch(() => {}));
+
+/* ---------- words ---------- */
+function words(head, sub, status, big) {
+  const h = $("head"); h.textContent = head; h.className = big ? "big" : "";
+  void h.offsetWidth; h.classList.add("pop"); $("sub").textContent = sub; $("status").textContent = status;
+}
+function button(label) { const b = $("go"); b.hidden = !label; if (label) b.textContent = label; }
+function say(text, ms = 2400) { const b = $("bubble"); b.textContent = text; b.classList.add("on"); bubbleUntil = performance.now() + ms; }
+
+const CMD = $("cmd").textContent;
+function typeCommand() {
+  const typing = G.scene === "hello", text = typing && !calm ? CMD.slice(0, Math.max(0, (G.t - .3) / .11 | 0)) : CMD, el = $("cmd");
+  if (el.textContent !== text) el.textContent = text;
+  el.parentNode.classList.toggle("typing", typing);
+}
+
+/* ---------- scenes ---------- */
+function enter(s) {
+  G.scene = s; G.t = 0; T.rot = 0; T.slip = 0; T.arms = "down"; T.mood = "happy"; T.moving = false;
+  if (s === "hello") {
+    Object.assign(G, { caught: 0, tugs: 0, rings: 0, p: 0, v: 0, camX: 0, camY: 0, dip: -1, swing: 0, swingV: 0 });
+    Object.assign(gift, { ice: 1, lid: 0, gone: false, s: 1, wob: 0 }); items = []; bits = []; T.face = 1;
+    T.x = W * .5 + 70 * U; gift.x = W * .5 - 56 * U;
+    words("Bill, you have a visitor.", "Someone very small, with something very heavy.", "Knocking…"); button("Say hi");
+  }
+  if (s === "walk") { words("Look, it's Claude.", "Claude has been dragging this present since Christmas.", "Trudging…"); button(""); T.arms = "pull"; }
+  if (s === "catch") {
+    words("The ribbon froze.", "Slide Claude left and right. Catch 6 ornaments to thaw it, and dodge the coal.", "Thawing… 0 of 6"); button("");
+    T.arms = "up"; T.tx = T.x; items = []; G.next = .6; G.caught = 0; $("bubble").classList.remove("on");
+  }
+  if (s === "unwrap") { words("Thawed. Give it a tug.", "Tap the present. Be rough with it.", "Unwrapping…"); button("Tug the ribbon"); items = []; gift.ice = 0; G.tugs = 0; T.face = -1; say("Is it socks?"); }
+  if (s === "climb") { words("A mountain?", "No, a stock chart. Tap fast to climb it.", "Climbing… 0%"); button("Climb"); gift.gone = true; G.p = 0; G.v = 0; T.face = 1; T.arms = "pull"; }
+  if (s === "bell") { words("You made it to the top.", "There's a bell up here. You know what to do.", "Ringing…"); button("Ring the bell"); G.p = 1; gift.gone = true; T.face = 1; T.arms = "up"; G.rings = 0; }
+  if (s === "reveal") {
+    words("2 shares of Anthropic stock", "From Adeel. Merry Christmas, Bill.", "Done. Happy screaming permitted.", true); button("See the certificate");
+    G.p = 1; gift.gone = true; T.arms = "up"; G.next = 0; confetti(W / 2, H * .55, 130);
+    [523, 659, 784, 1047, 1319].forEach((f, i) => chime(f, i * .11, .16));
+  }
+}
+function act() {
+  wake();
+  const s = G.scene;
+  if (s === "hello") { tone(170, .1, "square", .06); tone(170, .1, "square", .06, 170, .18); enter("walk"); }
+  else if (s === "walk") enter("catch");
+  else if (s === "unwrap") tug();
+  else if (s === "climb") { G.v = Math.min(G.v + .1, .3); T.hopV = 90; G.steps++; tone(320 + G.p * 500, .09, "triangle", .13, 480 + G.p * 700); }
+  else if (s === "bell") ring();
+  else if (s === "reveal") { $("cert").hidden = false; $("go").hidden = true; $("copy").focus({ preventScroll: true }); puff(.4, .2, 2500); }
+}
+const TUGS = ["It's not socks.", "Adeel definitely didn't wrap this himself.", "It's humming.", "Stand back, Bill."];
+function tug() {
+  if (G.tugs > 4) return;
+  G.tugs++; gift.wob = 1; T.hopV = 200; puff(.18, .3, 1600); tone(200 + G.tugs * 60, .15, "triangle", .2, 420 + G.tugs * 80);
+  confetti(gift.x, gift.y - 80 * U * gift.s, 10);
+  if (G.tugs <= 4) say(TUGS[G.tugs - 1]);
+  else { gift.lid = .01; button(""); $("bubble").classList.remove("on"); G.shake = 1; G.t = 0; puff(.7, .5, 700); [392, 494, 587, 784].forEach((f, i) => chime(f, i * .08, .15)); confetti(gift.x, gift.y - 90 * U, 80); }
+}
+function ring() {
+  if (G.rings > 2) return;
+  G.rings++; G.swingV = 7 + G.rings * 2; G.shake = G.rings * .4; T.hopV = 240; clang(392 + G.rings * 20, .22 + G.rings * .05); G.t = 0;
+  if (G.rings === 1) say("Louder."); if (G.rings === 2) say("One more, for the shareholders."); if (G.rings === 3) button("");
+}
+const POKES = ["That tickles.", "I'm working here.", "Do that again.", "Careful, I'm all corners.", "Thinking… about snacks."];
+function poke() { wake(); T.hopV = 260; T.sq = .25; tone(620, .12, "sine", .2, 980); if (G.scene !== "bell") say(POKES[Math.random() * POKES.length | 0], 1500); }
+
+/* ---------- the chart to climb ---------- */
+const PTS = [[0, 0], [150, 120], [230, 80], [400, 300], [500, 225], [680, 480], [770, 400], [950, 690], [1040, 620], [1230, 900], [1420, 900]];
+const LEN = PTS.slice(1).map((b, i) => Math.hypot(b[0] - PTS[i][0], b[1] - PTS[i][1])), SUM = LEN.reduce((a, b) => a + b) - 142;
+function along(p) {
+  let d = clamp(p, 0, 1) * SUM, i = 0; while (i < LEN.length - 1 && d > LEN[i]) d -= LEN[i++];
+  const a = PTS[i], b = PTS[i + 1], k = d / LEN[i];
+  return { x: lerp(a[0], b[0], k), y: lerp(a[1], b[1], k), slope: (b[1] - a[1]) / (b[0] - a[0]), i };
+}
+const BELL = { x: 1385, y: 900 };
+const onChart = () => ["climb", "bell", "reveal"].includes(G.scene);
+const originX = () => W * .5 - 60 * U;
+const toX = x => originX() + (x - G.camX) * U, toY = y => GY - (y - G.camY) * U;
+
+/* ---------- bits ---------- */
+const COLORS = ["#ffc65c", "#c8324b", "#eef7f6", "#6fc7b7", "#f08a9b"];
+function confetti(x, y, n) { if (calm) n = n / 3 | 0; for (let i = 0; i < n; i++) { const a = rnd(-2.7, -.45), s = rnd(120, 560) * U; bits.push({ k: "c", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rnd(3, 7) * U, a: rnd(0, 6), va: rnd(-9, 9), life: rnd(1.6, 3), col: COLORS[i % 5] }); } }
+function firework() {
+  const x = rnd(W * .1, W * .9), y = rnd(H * .06, H * .5), col = COLORS[Math.random() * 5 | 0], n = calm ? 14 : 40;
+  for (let i = 0; i < n; i++) { const a = i / n * TAU, s = rnd(110, 190) * U; bits.push({ k: "f", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 2.4 * U, life: 1.3, col }); }
+  puff(.6, .13, 420); chime(rnd(900, 1800), .05, .03);
+}
+const tX = () => onChart() ? toX(T.x) : T.x, tY = () => (onChart() ? toY(T.y) : GY) - T.hop;
+
+/* ---------- step ---------- */
+function step(dt) {
+  G.t += dt; const s = G.scene;
+  T.hop += T.hopV * dt * U; T.hopV -= 900 * dt; if (T.hop <= 0) { if (T.hopV < -120) T.sq = .16; T.hop = 0; T.hopV = 0; }
+  T.sq = lerp(T.sq, 0, 1 - Math.exp(-9 * dt)); gift.wob = lerp(gift.wob, 0, 1 - Math.exp(-5 * dt)); G.shake = Math.max(0, G.shake - dt * 1.6);
+  if (T.moving) T.ph += dt * 13;
+  typeCommand();
+  if (s === "walk") {
+    if (G.t < 1.3) { T.moving = true; T.x += 34 * U * dt; gift.x += 34 * U * dt; if ((G.t * 5 | 0) !== ((G.t - dt) * 5 | 0)) puff(.08, .1, 1200); }
+    else if (G.t < 2.3) {
+      if (T.moving) { T.moving = false; tone(700, .5, "sine", .16, 180); T.mood = "wow"; }
+      T.rot = Math.sin((G.t - 1.3) * Math.PI) * -1.35; T.x -= 14 * U * dt;
+    } else if (!T.said) { T.said = true; T.rot = 0; T.mood = "worry"; T.arms = "down"; T.sq = .3; puff(.2, .3, 500); say("Sorry I'm late, Bill. I got stuck in the snow.", 60000); button("Apology accepted"); }
+  } else T.said = false;
+  if (s === "catch") {
+    gift.x = lerp(gift.x, W * .5, 1 - Math.exp(-3 * dt));
+    if (T.slip > 0) { T.slip -= dt; T.rot = Math.sin(T.slip * 9) * .5; if (T.slip <= 0) { T.rot = 0; T.mood = "happy"; } }
+    if (keys.l) T.tx -= 380 * U * dt; if (keys.r) T.tx += 380 * U * dt;
+    T.tx = clamp(T.tx, 48 * U, W - 48 * U);
+    const d = T.tx - T.x; T.moving = Math.abs(d) > 3; if (T.moving) T.face = Math.sign(d);
+    T.x += clamp(d * 10, -620 * U, 620 * U) * dt * (T.slip > 0 ? .4 : 1);
+    if ((G.next -= dt) <= 0 && G.caught < 6) {
+      const coal = !G.lastCoal && G.t > 3 && G.t < 30 && Math.random() < .38; G.lastCoal = coal; G.next = rnd(.6, .95);
+      items.push({ x: rnd(36 * U, W - 36 * U), y: -20, v: rnd(210, 290) * U, coal, col: COLORS[[0, 1, 3, 4][Math.random() * 4 | 0]], a: rnd(-.4, .4) });
+    }
+    for (const it of items) {
+      it.y += it.v * dt; it.a += dt * (it.coal ? 3 : .4);
+      if (!it.dead && G.caught < 6 && it.y > GY - 104 * U && it.y < GY - 30 * U && Math.abs(it.x - T.x) < 50 * U) {
+        it.dead = true; T.sq = .2;
+        if (it.coal) { T.slip = .9; T.mood = "worry"; puff(.3, .4, 300); tone(150, .3, "sawtooth", .08, 70); say("That was coal.", 1300); }
+        else { G.caught++; gift.ice = 1 - G.caught / 6; chime(523 * 2 ** ([0, 2, 4, 7, 9, 12][G.caught - 1] / 12), 0, .2); confetti(it.x, it.y, 8); $("status").textContent = `Thawing… ${G.caught} of 6`; if (G.caught === 6) { T.hopV = 330; G.done = 1; T.slip = 0; T.rot = 0; items.forEach(o => { if (o !== it) confetti(o.x, o.y, 5); o.dead = true; }); } }
+      } else if (it.y > GY + 8 * U && !it.dead) { it.dead = true; if (!it.coal) puff(.1, .06, 2400); }
+    }
+    items = items.filter(i => !i.dead);
+    if (G.caught >= 6 && (G.done -= dt) <= 0) enter("unwrap");
+  }
+  if (s === "unwrap") {
+    const k = 1 - Math.exp(-5 * dt); gift.x = lerp(gift.x, W * .5 + 34 * U, k); gift.s = lerp(gift.s, 1.55, k);
+    const to = W * .5 - 92 * U; T.moving = Math.abs(T.x - to) > 4 && !gift.lid; T.x = lerp(T.x, to, k); T.face = T.moving ? Math.sign(to - T.x) : 1; T.arms = "pull";
+    if (gift.lid) { gift.lid += dt; T.mood = "wow"; if (gift.lid > 1.5) enter("climb"); }
+  }
+  if (s === "climb") {
+    const a = along(G.p); G.v *= Math.exp(-(a.slope < 0 ? .6 : 2.6) * dt); if (a.slope < 0) G.v += .35 * dt;
+    G.p = Math.min(1, G.p + G.v * dt); T.moving = G.v > .012 && a.slope >= 0; T.mood = a.slope < 0 ? "wow" : "happy"; T.rot = lerp(T.rot, a.slope < 0 ? .35 : -.18, .1);
+    if (a.slope < 0 && G.dip !== a.i) { G.dip = a.i; tone(900, .4, "sine", .12, 380); say(["", "", "Small dip. Nobody panic.", "", "Totally normal.", "", "We hold, Bill.", "", "Last one, I promise."][a.i + 1] || "Whoops.", 1500); }
+    $("status").textContent = `Climbing… ${Math.round(G.p * 100)}%`; if (G.p >= 1) { T.rot = 0; enter("bell"); }
+  }
+  if (s === "bell" && G.rings === 3 && G.t > 1.1) enter("reveal");
+  if (onChart()) {
+    const a = along(G.p); T.x = a.x; T.y = a.y; const lift = s === "reveal" ? -10 : s === "bell" ? 20 : 60;
+    const k = 1 - Math.exp(-4 * dt); G.camX = lerp(G.camX, a.x + (s === "climb" ? 0 : 20), k); G.camY = lerp(G.camY, Math.max(0, a.y - lift), k);
+    G.swingV += (-26 * G.swing - 1.1 * G.swingV) * dt; G.swing += G.swingV * dt;
+  }
+  if (s === "reveal") { if ((G.next -= dt) <= 0 && G.t < 40) { firework(); G.next = calm ? 2 : rnd(.35, .9); } if (T.hop === 0 && !calm) { T.hopV = 210; T.face = -T.face; } }
+  for (const b of bits) { b.life -= dt; b.vy += (b.k === "c" ? 520 : 90) * U * dt; b.vx *= Math.exp(-1.2 * dt); if (b.k === "c") b.vy *= Math.exp(-1.4 * dt); b.x += b.vx * dt; b.y += b.vy * dt; if (b.va) b.a += b.va * dt; }
+  bits = bits.filter(b => b.life > 0 && b.y < H + 20);
+  for (const f of flakes) { f.y += f.v * dt * (calm ? .3 : 1); f.x += Math.sin(f.y * .012 + f.o) * 14 * dt; if (f.y > H) { f.y = -6; f.x = Math.random() * W; } }
+}
+
+/* ---------- drawing ---------- */
+const disc = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+const oval = (x, y, a, b, col, r = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, a, b, r, 0, TAU); c.fill(); };
+const box = (x, y, w, h, r, col) => { c.fillStyle = col; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); c.fill(); };
+function hero(x, y, s, now) {
+  const w = T.moving ? T.ph : 0, bob = T.moving ? Math.abs(Math.sin(w)) * 4 : Math.sin(now * 2.4) * .9;
+  if (!mascot.naturalWidth) return;
+  const m = MH * mascot.naturalWidth / mascot.naturalHeight;
+  c.save(); c.translate(x, y); c.scale(s, s); c.translate(0, -MH / 2); c.rotate(T.rot + (T.moving ? Math.sin(w) * .07 : 0)); c.translate(0, MH / 2); c.scale(1 + T.sq, 1 - T.sq);
+  c.drawImage(mascot, -m / 2, -MH - bob, m, MH); c.restore();
+}
+function present(now) {
+  if (gift.gone) return;
+  const s = gift.s * U, sh = Math.sin(now * 42) * gift.wob * .09 + (G.scene === "unwrap" && !gift.lid ? Math.sin(now * 5) * .012 * G.tugs : 0);
+  c.save(); c.translate(gift.x, GY + 4); c.rotate(sh); c.scale(s, s);
+  if (gift.lid) { const g = c.createRadialGradient(0, -60, 5, 0, -60, 60 + gift.lid * 260); g.addColorStop(0, "rgba(255,224,150,.95)"); g.addColorStop(1, "rgba(255,198,92,0)"); c.fillStyle = g; c.fillRect(-900, -900, 1800, 1800); }
+  box(-39, -62, 78, 62, 5, "#2f8576"); box(-39, -62, 78, 14, 0, "#246a5e"); box(-8, -62, 16, 62, 0, "#ffc65c");
+  c.save(); if (gift.lid) { c.translate(gift.lid * 130, -gift.lid * 330 + gift.lid ** 2 * 90); c.rotate(gift.lid * 5); }
+  box(-44, -78, 88, 20, 5, "#38a08e"); box(-8, -78, 16, 20, 0, "#ffc65c");
+  c.strokeStyle = "#ffc65c"; c.lineWidth = 8; c.lineJoin = "round"; for (const q of [-1, 1]) { c.beginPath(); c.moveTo(0, -80); c.bezierCurveTo(q * 10, -104, q * 36, -104, q * 28, -88); c.quadraticCurveTo(q * 20, -78, 0, -80); c.stroke(); } disc(0, -81, 6, "#e09f2c");
+  c.restore();
+  if (gift.ice > .02) { c.globalAlpha = gift.ice; box(-48, -82, 96, 24, 8, "rgba(205,238,245,.8)"); c.fillStyle = "rgba(225,247,250,.92)"; for (let i = 0; i < 6; i++) { const x = -44 + i * 15, l = (13 + i * 7 % 17) * gift.ice; c.beginPath(); c.moveTo(x, -60); c.lineTo(x + 12, -60); c.lineTo(x + 6, -60 + l); c.fill(); } c.globalAlpha = 1; }
+  c.restore();
+}
+function hills(base, amp, wl, off, col, trees) {
+  c.fillStyle = col; c.beginPath(); c.moveTo(0, H); const f = x => base - Math.sin((x + off) / wl) * amp - Math.sin((x + off) / wl * 2.3) * amp * .35;
+  for (let x = 0; x <= W + 12; x += 12) c.lineTo(x, f(x)); c.lineTo(W, H); c.fill();
+  if (trees) { const gap = 58 * U; for (let i = Math.floor(off / gap) - 1; i * gap - off < W + gap; i++) { const x = i * gap - off + (i * 37 % 23), h = (34 + Math.abs(i * 53 % 34)) * U, y = f(x) + 5; for (let k = 0; k < 3; k++) { const w = h * (.34 - k * .07), ty = y - h * k * .27; c.beginPath(); c.moveTo(x - w, ty); c.lineTo(x, ty - h * .48); c.lineTo(x + w, ty); c.fill(); } } }
+}
+function chart() {
+  const far = toX(-900), end = toX(PTS[10][0] + 700);
+  c.strokeStyle = "rgba(238,247,246,.1)"; c.lineWidth = 1; c.beginPath(); for (let y = 0; y < 1500; y += 90) { c.moveTo(0, toY(y)); c.lineTo(W, toY(y)); } c.stroke();
+  const g = c.createLinearGradient(0, toY(900), 0, toY(-200)); g.addColorStop(0, "#f6fcfb"); g.addColorStop(1, "#a9cfd3");
+  c.beginPath(); c.moveTo(far, toY(0)); PTS.forEach(p => c.lineTo(toX(p[0]), toY(p[1]))); c.lineTo(end, toY(900)); c.lineTo(end, H + 900); c.lineTo(far, H + 900); c.fillStyle = g; c.fill();
+  c.beginPath(); c.moveTo(toX(0), toY(0)); PTS.slice(1, 10).forEach(p => c.lineTo(toX(p[0]), toY(p[1]))); c.lineJoin = c.lineCap = "round"; c.strokeStyle = "#c8324b"; c.lineWidth = 7 * U; c.stroke();
+  PTS.slice(1, 10).forEach(p => { disc(toX(p[0]), toY(p[1]), 8 * U, "#fff"); disc(toX(p[0]), toY(p[1]), 4.5 * U, "#c8324b"); });
+  c.save(); c.translate(toX(BELL.x), toY(BELL.y)); c.scale(U, U); box(34, -178, 11, 178, 4, "#6d4a35"); box(-34, -186, 84, 11, 4, "#80583f"); box(-36, -192, 88, 8, 4, "#fff");
+  c.translate(-8, -176); c.rotate(G.swing * .32); c.strokeStyle = "#e9d9b0"; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 60); c.lineTo(-4, 112); c.stroke(); disc(-4, 114, 6, "#c8324b"); disc(0, 58, 8, "#a86a12");
+  c.fillStyle = "#ffc65c"; c.beginPath(); c.moveTo(-34, 56); c.quadraticCurveTo(-22, 44, -21, 24); c.quadraticCurveTo(-18, 2, 0, 0); c.quadraticCurveTo(18, 2, 21, 24); c.quadraticCurveTo(22, 44, 34, 56); c.closePath(); c.fill(); c.strokeStyle = "#ffe7b3"; c.lineWidth = 4; c.beginPath(); c.moveTo(-10, 14); c.quadraticCurveTo(-13, 28, -16, 40); c.stroke(); c.restore();
+}
+function draw(now) {
+  const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#12313f"); sky.addColorStop(.75, "#2f6470"); sky.addColorStop(1, "#5a939a"); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  c.save(); if (G.shake && !calm) c.translate(rnd(-9, 9) * G.shake, rnd(-9, 9) * G.shake);
+  for (const s of stars) { c.globalAlpha = .4 + .5 * Math.abs(Math.sin(now * s.v + s.o)); disc(s.x * W, s.y * H * .7, s.r, "#eef7f6"); } c.globalAlpha = 1;
+  const drift = onChart() ? G.camX * .12 : 0, sink = onChart() ? G.camY * .13 * U : 0;
+  hills(GY - 46 * U + sink, 26 * U, 150 * U, 40 + drift, "#285765", true); hills(GY - 8 * U + sink * 1.6, 15 * U, 105 * U, 300 + drift * 2, "#3f7a84", true);
+  if (onChart()) chart(); else { c.fillStyle = "#f1f9f8"; c.beginPath(); c.moveTo(0, GY + 2); c.quadraticCurveTo(W * .3, GY - 14 * U, W * .55, GY); c.quadraticCurveTo(W * .8, GY + 10 * U, W, GY - 4); c.lineTo(W, H + 20); c.lineTo(0, H + 20); c.fill(); c.fillStyle = "#d3e9ea"; c.beginPath(); c.moveTo(0, GY + 62 * U); c.quadraticCurveTo(W * .45, GY + 28 * U, W, GY + 74 * U); c.lineTo(W, H + 20); c.lineTo(0, H + 20); c.fill(); }
+  present(now);
+  if ((G.scene === "hello" || G.scene === "walk") && !T.rot) { c.strokeStyle = "#e9d9b0"; c.lineWidth = 3 * U; c.beginPath(); c.moveTo(gift.x + 38 * U, GY - 34 * U); c.quadraticCurveTo((gift.x + T.x) / 2 + 10 * U, GY - 14 * U, T.x - 26 * U, GY - 26 * U); c.stroke(); }
+  oval(tX(), tY() + T.hop + 2, 40 * U, 5 * U, "rgba(23,50,60,.18)");
+  hero(tX(), tY(), U * (G.scene === "hello" || G.scene === "walk" ? 1.15 : 1), now);
+  if (G.scene === "catch") { c.save(); c.translate(tX(), tY() - (MH + 9) * U); c.rotate(T.rot); c.scale(U, U); c.fillStyle = "#a9713f"; c.beginPath(); c.moveTo(-40, -14); c.lineTo(40, -14); c.lineTo(31, 9); c.lineTo(-31, 9); c.fill(); box(-43, -19, 86, 9, 4, "#c98d55"); c.restore(); }
+  for (const it of items) { c.save(); c.translate(it.x, it.y); c.rotate(it.a); c.scale(U, U); if (it.coal) { c.fillStyle = "#1c2a30"; c.beginPath(); [[-15, 3], [-9, -12], [5, -14], [15, -3], [11, 11], [-6, 13]].forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.fill(); c.strokeStyle = "#5b7078"; c.lineWidth = 2; c.beginPath(); c.moveTo(-6, -6); c.lineTo(3, -8); c.stroke(); } else { disc(0, 0, 24, "rgba(255,214,130,.2)"); box(-4, -21, 8, 8, 2, "#e9d9b0"); disc(0, 0, 15, it.col); c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 10, 3.4, 4.5); c.stroke(); } c.restore(); }
+  for (const f of flakes) { c.globalAlpha = f.a; disc(f.x, f.y, f.r, "#fff"); } c.globalAlpha = 1;
+  for (const b of bits) { c.globalAlpha = clamp(b.life, 0, 1); if (b.k === "f") disc(b.x, b.y, b.r, b.col); else { c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.fillStyle = b.col; c.fillRect(-b.r, -b.r * .5, b.r * 2, b.r); c.restore(); } } c.globalAlpha = 1;
+  c.restore();
+  const b = $("bubble"); if (performance.now() > bubbleUntil) b.classList.remove("on");
+  if (b.classList.contains("on")) { const w = b.offsetWidth, h = b.offsetHeight; b.style.transform = `translate(${clamp(tX() - w / 2, 12, W - w - 12)}px,${Math.max(80, tY() - (MH + 34) * U - h)}px)`; }
+}
+
+/* ---------- input ---------- */
+const keys = { l: false, r: false };
+const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener("pointermove", e => { if (G.scene === "catch") T.tx = at(e)[0]; });
+cv.addEventListener("pointerdown", e => {
+  wake(); const [x, y] = at(e), s = G.scene;
+  if (s === "catch") { T.tx = x; try { cv.setPointerCapture(e.pointerId); } catch (_) {} return; }
+  if (s === "climb") return act();
+  if (s === "unwrap" && !gift.lid && Math.abs(x - gift.x) < 80 * U && y > GY - 170 * U && y < GY + 20) return tug();
+  if (s === "bell" && Math.abs(x - toX(BELL.x)) < 70 * U && Math.abs(y - toY(BELL.y + 110)) < 90 * U) return ring();
+  if (Math.hypot(x - tX(), y - (tY() - 40 * U)) < 60 * U) poke();
+});
+$("go").addEventListener("click", act);
+addEventListener("keydown", e => { if (e.key === "ArrowLeft") keys.l = true; if (e.key === "ArrowRight") keys.r = true; });
+addEventListener("keyup", e => { if (e.key === "ArrowLeft") keys.l = false; if (e.key === "ArrowRight") keys.r = false; });
+$("mute").addEventListener("click", () => { muted = !muted; wake(); if (out) out.gain.value = muted ? 0 : .5; $("mute").setAttribute("aria-pressed", muted); $("mute").setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound"); $("waves").style.display = muted ? "none" : ""; });
+const NOTE = "I rang the bell. Where's my stock?";
+$("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(NOTE); $("keep").textContent = "Copied. Now paste it to Adeel."; } catch (e) { const t = document.createElement("textarea"); t.value = NOTE; t.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(t); t.focus(); t.select(); const ok = document.execCommand && document.execCommand("copy"); t.remove(); $("keep").textContent = ok ? "Copied. Now paste it to Adeel." : `Text Adeel this: ${NOTE}`; } });
+$("again").addEventListener("click", () => { $("cert").hidden = true; $("keep").textContent = "Screenshot this one. It's a keeper."; enter("hello"); $("go").focus({ preventScroll: true }); });
+
+/* ---------- start ---------- */
+function size() {
+  const ow = W, r = $("stage").getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  W = r.width || 390; H = r.height || 760; U = clamp(Math.min(W / 390, H / 720), .7, 1.5); GY = H - Math.max(150, H * .23);
+  cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
+  if (ow !== W && !onChart()) { T.x *= W / ow; gift.x *= W / ow; T.tx *= W / ow; }
+  const n = Math.min(130, W * H / 4200 | 0); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(1, 3.2), v: rnd(26, 78), o: rnd(0, 6), a: rnd(.35, .9) }));
+  if (!stars.length) stars = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(.6, 1.6), v: rnd(.4, 1.6), o: rnd(0, 6) }));
+}
+let last = 0;
+function loop(ms) { const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms; step(dt); music(); draw(ms / 1000); requestAnimationFrame(loop); }
+function start(saved) {
+  size(); addEventListener("resize", size); enter("hello");
+  const s = saved && saved.scene; if (["catch", "unwrap", "climb", "bell", "reveal"].includes(s)) enter(s);
+  requestAnimationFrame(loop);
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ scene: G.scene }));
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>
